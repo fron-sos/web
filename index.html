@@ -7,8 +7,28 @@
     <link rel="stylesheet" href="style.css">
     <title>City College of San Jose Del Monte</title>
 </head>
-<body>
-    <div class="navbar">
+<body class="auth-locked">
+    <main id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
+        <section class="auth-gate-panel">
+            <h1 id="auth-title">Sign in to continue</h1>
+            <p id="auth-gate-status" class="auth-gate-status" role="status" aria-live="polite">Checking your sign-in status...</p>
+            <form id="auth-form" class="auth-form" hidden>
+                <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+                <label>
+                    Email
+                    <input id="auth-email" name="email" type="email" autocomplete="email" required>
+                </label>
+                <label>
+                    Password
+                    <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+                </label>
+                <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
+                <button id="auth-toggle-mode" class="auth-toggle-mode" type="button">Create an account</button>
+            </form>
+        </section>
+    </main>
+
+    <div class="navbar" inert aria-hidden="true">
         <div class="logo">
             <img src="assets/updated logo-white.png" alt="City College of San Jose Del Monte logo" class="logoimg">
         </div>
@@ -21,7 +41,7 @@
         </ul>
     </div>
 
-    <div class="container">
+    <div class="container" inert aria-hidden="true">
      <section class="page page-1">
         <h1>City College of San Jose Del Monte</h1>
         <p>Reshaping Education: Transforming Lives</p>
@@ -87,29 +107,9 @@
      </section>
     </div>
 
-    <div class="footer">
+    <div class="footer" inert aria-hidden="true">
         <p>&copy; 2017 City College of San Jose Del Monte. All rights reserved.</p>
     </div>
-
-    <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
-        <form id="auth-form" class="auth-form">
-            <div class="auth-dialog-heading">
-                <h2 id="auth-title">Sign in</h2>
-                <button id="auth-close" class="auth-close" type="button" aria-label="Close dialog">&times;</button>
-            </div>
-            <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
-            <label>
-                Email
-                <input id="auth-email" name="email" type="email" autocomplete="email" required>
-            </label>
-            <label>
-                Password
-                <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
-            </label>
-            <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
-            <button id="auth-toggle-mode" class="auth-toggle-mode" type="button">Create an account</button>
-        </form>
-    </dialog>
 
     <script>
       const scrollContainer = document.querySelector('.container');
