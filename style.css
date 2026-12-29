@@ -715,9 +715,11 @@ body.is-scrolling .footer {
     min-height: 100svh;
     place-items: center;
     overflow-y: auto;
-    padding: 1rem;
-    background: rgba(9, 29, 54, 0.72);
-    backdrop-filter: blur(4px);
+    padding: clamp(1rem, 4vw, 2.5rem);
+    background:
+        linear-gradient(115deg, rgba(7, 24, 45, 0.78), rgba(12, 63, 76, 0.58)),
+        url("assets/college.png") center / cover no-repeat,
+        var(--navy-deep);
 }
 
 .auth-gate[hidden] {
@@ -725,40 +727,139 @@ body.is-scrolling .footer {
 }
 
 .auth-gate-panel {
-    width: min(92vw, 440px);
+    display: grid;
+    width: min(100%, 920px);
     max-height: calc(100vh - 2rem);
     max-height: calc(100svh - 2rem);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     overflow-y: auto;
-    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 26px;
     background: #fff;
     color: var(--ink);
-    box-shadow: 0 24px 70px rgba(9, 29, 54, 0.35);
+    box-shadow: 0 30px 90px rgba(4, 20, 38, 0.35);
 }
 
-.auth-gate-panel h1 {
+.auth-gate-brand {
+    position: relative;
+    display: flex;
+    min-height: 500px;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    padding: clamp(1.75rem, 5vw, 3.25rem);
+    background: linear-gradient(145deg, #102b4e, #126b78 70%, #178c78);
+    color: #fff;
+}
+
+.auth-gate-logo {
+    width: min(100%, 220px);
+    max-height: 80px;
+    margin-bottom: clamp(2.5rem, 7vh, 4.5rem);
+    object-fit: contain;
+    object-position: left center;
+}
+
+.auth-gate-kicker,
+.auth-gate-eyebrow {
+    margin: 0 0 0.8rem;
+    color: #d3f1eb;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.auth-gate-brand h2 {
+    position: relative;
+    z-index: 1;
+    max-width: 14ch;
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+}
+
+.auth-gate-brand > p:last-of-type {
+    position: relative;
+    z-index: 1;
+    max-width: 28ch;
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.84);
+    font-size: 1rem;
+}
+
+.auth-gate-brand-mark {
+    position: absolute;
+    right: -105px;
+    bottom: -130px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.035), 0 0 0 58px rgba(255, 255, 255, 0.025);
+}
+
+.auth-gate-content {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.auth-gate-eyebrow {
+    color: var(--blue-dark);
+    letter-spacing: 0.11em;
+}
+
+.auth-gate-content h1 {
     margin: 0;
     color: var(--navy);
-    font-size: 1.6rem;
-    line-height: 1.25;
+    font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
 }
 
 .auth-gate-status {
-    margin: 0;
-    padding: 0 clamp(1rem, 4vw, 1.5rem) 1rem;
+    min-height: 1.65em;
+    margin: 0.7rem 0 1.2rem;
     color: var(--muted);
-}
-
-.auth-gate-panel > h1 {
-    padding: clamp(1rem, 4vw, 1.5rem) clamp(1rem, 4vw, 1.5rem) 0.75rem;
 }
 
 .auth-form {
     display: grid;
-    gap: 0.75rem;
-    padding: clamp(1rem, 4vw, 1.5rem);
+    gap: 0.85rem;
+    padding: 0;
 }
 
 .auth-form[hidden] {
+    display: none;
+}
+
+.auth-text-button {
+    justify-self: center;
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--blue-dark);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.auth-text-button:hover,
+.auth-text-button:focus-visible {
+    color: var(--navy);
+    outline: 2px solid rgba(23, 105, 210, 0.35);
+    outline-offset: 2px;
+}
+
+.auth-text-button[hidden] {
     display: none;
 }
 
@@ -772,25 +873,27 @@ body.is-scrolling .footer {
 
 .auth-form input {
     width: 100%;
-    min-height: 44px;
-    padding: 0.65rem 0.8rem;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
     border: 1px solid #cbd5e1;
-    border-radius: 10px;
+    border-radius: 12px;
     background: #fff;
     color: var(--ink);
     font: inherit;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .auth-form input:focus-visible {
     border-color: var(--blue);
-    outline: 3px solid rgba(23, 105, 210, 0.18);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(23, 105, 210, 0.14);
 }
 
 .auth-submit,
 .auth-toggle-mode {
-    min-height: 44px;
+    min-height: 48px;
     padding: 0.65rem 1rem;
-    border-radius: 999px;
+    border-radius: 12px;
     cursor: pointer;
     font: inherit;
     font-weight: 700;
@@ -801,14 +904,15 @@ body.is-scrolling .footer {
     border: 1px solid var(--blue);
     background: var(--blue);
     color: #fff;
-    box-shadow: 0 8px 18px rgba(23, 105, 210, 0.2);
+    box-shadow: 0 10px 22px rgba(23, 105, 210, 0.24);
 }
 
 .auth-submit:hover,
 .auth-submit:focus-visible {
     background: var(--blue-dark);
     outline: none;
-    transform: translateY(-2px);
+    box-shadow: 0 13px 26px rgba(23, 105, 210, 0.3);
+    transform: translateY(-1px);
 }
 
 .auth-submit:disabled {
@@ -819,7 +923,7 @@ body.is-scrolling .footer {
 
 .auth-toggle-mode {
     border: 1px solid var(--line);
-    background: #fff;
+    background: #f8fafc;
     color: var(--navy);
 }
 
@@ -832,13 +936,77 @@ body.is-scrolling .footer {
 .auth-feedback {
     margin: 0;
     padding: 0.7rem 0.85rem;
-    border-radius: 10px;
+    border: 1px solid #d6e8fa;
+    border-radius: 12px;
     background: #edf5ff;
     color: var(--navy);
     font-size: 0.92rem;
 }
 
 .auth-feedback[data-error="true"] {
+    border-color: #f4cccc;
     background: #fff0f0;
     color: #8b0000;
+}
+
+@media (max-width: 680px) {
+    .auth-gate {
+        padding: 0.75rem;
+    }
+
+    .auth-gate-panel {
+        width: min(100%, 460px);
+        max-height: calc(100vh - 1.5rem);
+        max-height: calc(100svh - 1.5rem);
+        grid-template-columns: minmax(0, 1fr);
+        border-radius: 22px;
+    }
+
+    .auth-gate-brand {
+        min-height: auto;
+        padding: 1.2rem 1.35rem;
+    }
+
+    .auth-gate-logo {
+        width: 150px;
+        max-height: 52px;
+        margin-bottom: 0.85rem;
+    }
+
+    .auth-gate-kicker {
+        margin-bottom: 0.35rem;
+        font-size: 0.65rem;
+    }
+
+    .auth-gate-brand h2 {
+        max-width: none;
+        font-size: 1.55rem;
+    }
+
+    .auth-gate-brand > p:last-of-type {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+    }
+
+    .auth-gate-brand-mark {
+        right: -155px;
+        bottom: -215px;
+    }
+
+    .auth-gate-content {
+        padding: 1.35rem;
+    }
+
+    .auth-gate-eyebrow {
+        margin-bottom: 0.45rem;
+        font-size: 0.62rem;
+    }
+
+    .auth-gate-content h1 {
+        font-size: 1.7rem;
+    }
+
+    .auth-gate-status {
+        margin: 0.55rem 0 0.85rem;
+    }
 }

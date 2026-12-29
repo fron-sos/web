@@ -10,21 +10,53 @@
 <body class="auth-locked">
     <main id="auth-gate" class="auth-gate" aria-labelledby="auth-title">
         <section class="auth-gate-panel">
-            <h1 id="auth-title">Sign in to continue</h1>
-            <p id="auth-gate-status" class="auth-gate-status" role="status" aria-live="polite">Checking your sign-in status...</p>
-            <form id="auth-form" class="auth-form" hidden>
-                <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
-                <label>
-                    Email
-                    <input id="auth-email" name="email" type="email" autocomplete="email" required>
-                </label>
-                <label>
-                    Password
-                    <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
-                </label>
-                <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
-                <button id="auth-toggle-mode" class="auth-toggle-mode" type="button">Create an account</button>
-            </form>
+            <aside class="auth-gate-brand">
+                <img src="assets/updated logo-white.png" alt="City College of San Jose Del Monte" class="auth-gate-logo">
+                <p class="auth-gate-kicker">STUDENT PORTAL</p>
+                <h2>Welcome to CCSJDM</h2>
+                <p>Sign in to continue to your college website.</p>
+                <span class="auth-gate-brand-mark" aria-hidden="true"></span>
+            </aside>
+            <div class="auth-gate-content">
+                <p class="auth-gate-eyebrow">CITY COLLEGE OF SAN JOSE DEL MONTE</p>
+                <h1 id="auth-title">Sign in to continue</h1>
+                <p id="auth-gate-status" class="auth-gate-status" role="status" aria-live="polite">Checking your sign-in status...</p>
+                <form id="auth-form" class="auth-form" hidden>
+                    <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+                    <label>
+                        Email
+                        <input id="auth-email" name="email" type="email" autocomplete="email" required>
+                    </label>
+                    <label>
+                        Password
+                        <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+                    </label>
+                    <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
+                    <button id="auth-toggle-mode" class="auth-toggle-mode" type="button">Create an account</button>
+                    <button id="forgot-password-link" class="auth-text-button" type="button">Forgot password?</button>
+                </form>
+                <form id="reset-request-form" class="auth-form auth-reset-form" hidden>
+                    <p id="reset-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+                    <label>
+                        Email
+                        <input id="reset-email" name="email" type="email" autocomplete="email" required>
+                    </label>
+                    <button id="reset-submit" class="auth-submit" type="submit">Send reset email</button>
+                    <button id="reset-back" class="auth-toggle-mode" type="button">Back to sign in</button>
+                </form>
+                <form id="update-password-form" class="auth-form auth-update-form" hidden>
+                    <p id="update-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+                    <label>
+                        New password
+                        <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="6" required>
+                    </label>
+                    <label>
+                        Confirm new password
+                        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="6" required>
+                    </label>
+                    <button id="update-password-submit" class="auth-submit" type="submit">Update password</button>
+                </form>
+            </div>
         </section>
     </main>
 

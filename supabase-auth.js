@@ -3,15 +3,21 @@
     const authGate = document.getElementById("auth-gate");
     const authGateStatus = document.getElementById("auth-gate-status");
     const authForm = document.getElementById("auth-form");
+    const resetRequestForm = document.getElementById("reset-request-form");
+    const updatePasswordForm = document.getElementById("update-password-form");
     const authTitle = document.getElementById("auth-title");
     const authFeedback = document.getElementById("auth-feedback");
+    const resetFeedback = document.getElementById("reset-feedback");
+    const updateFeedback = document.getElementById("update-feedback");
     const authState = document.getElementById("auth-state");
     const authSubmit = document.getElementById("auth-submit");
     const authToggleMode = document.getElementById("auth-toggle-mode");
     const authPassword = document.getElementById("auth-password");
+    const forgotPasswordLink = document.getElementById("forgot-password-link");
     let supabaseClient = null;
     let currentSession = null;
     let authMode = "signin";
+    let recoveryMode = false;
 
     function showFeedback(message, isError) {
         authFeedback.textContent = message;
@@ -32,7 +38,41 @@
         authSubmit.textContent = signingUp ? "Create account" : "Sign in";
         authToggleMode.textContent = signingUp ? "I already have an account" : "Create an account";
         authPassword.autocomplete = signingUp ? "new-password" : "current-password";
+        forgotPasswordLink.hidden = signingUp;
         authFeedback.hidden = true;
+    }
+
+    function showAuthForm(mode) {
+        recoveryMode = false;
+        resetRequestForm.hidden = true;
+        updatePasswordForm.hidden = true;
+        authForm.hidden = false;
+        authGateStatus.hidden = false;
+        authGateStatus.textContent = "Sign in or create an account to continue to the website.";
+        setAuthMode(mode);
+    }
+
+    function showResetRequestForm() {
+        authForm.hidden = true;
+        updatePasswordForm.hidden = true;
+        resetRequestForm.hidden = false;
+        authTitle.textContent = "Reset your password";
+        authGateStatus.textContent = "Enter your account email and we will send you a password reset link.";
+        authGateStatus.hidden = false;
+        resetFeedback.hidden = true;
+        document.getElementById("reset-email").value = document.getElementById("auth-email").value.trim();
+    }
+
+    function showUpdatePasswordForm() {
+        recoveryMode = true;
+        setSiteLocked(true);
+        authForm.hidden = true;
+        resetRequestForm.hidden = true;
+        updatePasswordForm.hidden = false;
+        authTitle.textContent = "Choose a new password";
+        authGateStatus.textContent = "Your email link is verified. Enter and confirm your new password.";
+        authGateStatus.hidden = false;
+        updateFeedback.hidden = true;
     }
 
     function setSiteLocked(isLocked) {
@@ -50,8 +90,14 @@
         currentSession = session;
         authLink.textContent = session ? "Sign out" : "Sign in";
         if (session && session.user && session.user.email) {
+            if (recoveryMode) {
+                setSiteLocked(true);
+                return;
+            }
             setSiteLocked(false);
             authForm.hidden = true;
+            resetRequestForm.hidden = true;
+            updatePasswordForm.hidden = true;
             authGateStatus.hidden = true;
             showState(`Signed in as ${session.user.email}`, false);
             return;
@@ -60,6 +106,8 @@
         authGateStatus.hidden = false;
         authGateStatus.textContent = "Sign in or create an account to continue to the website.";
         authForm.hidden = !supabaseClient;
+        resetRequestForm.hidden = true;
+        updatePasswordForm.hidden = true;
         authState.hidden = true;
         authState.textContent = "";
     }
@@ -71,9 +119,12 @@
     }
 
     function focusAuthForm() {
-        setAuthMode("signin");
+        showAuthForm("signin");
         document.getElementById("auth-email").focus();
     }
+
+    forgotPasswordLink.addEventListener("click", showResetRequestForm);
+    document.getElementById("reset-back").addEventListener("click", () => showAuthForm("signin"));
 
     authToggleMode.addEventListener("click", () => {
         setAuthMode(authMode === "signin" ? "signup" : "signin");
@@ -98,6 +149,80 @@
             }
         } catch (error) {
             showState(`Could not sign out: ${error.message}`, true);
+        }
+    });
+
+    resetRequestForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!supabaseClient) {
+            resetFeedback.textContent = "Supabase is not connected. Check the project configuration.";
+            resetFeedback.dataset.error = "true";
+            resetFeedback.hidden = false;
+            return;
+        }
+
+        const submitButton = document.getElementById("reset-submit");
+        submitButton.disabled = true;
+        resetFeedback.hidden = true;
+        const email = document.getElementById("reset-email").value.trim();
+        const redirectTo = new URL(window.location.pathname, window.location.origin);
+        redirectTo.hash = "update-password";
+
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: redirectTo.toString()
+            });
+            if (error) {
+                throw error;
+            }
+            resetFeedback.textContent = "If an account exists for that email, a password reset link has been sent.";
+            resetFeedback.dataset.error = "false";
+            resetFeedback.hidden = false;
+        } catch (error) {
+            resetFeedback.textContent = error.message || "Could not send the reset email. Please try again.";
+            resetFeedback.dataset.error = "true";
+            resetFeedback.hidden = false;
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    updatePasswordForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const newPassword = document.getElementById("new-password").value;
+        const confirmPassword = document.getElementById("confirm-password").value;
+        if (newPassword !== confirmPassword) {
+            updateFeedback.textContent = "The passwords do not match.";
+            updateFeedback.dataset.error = "true";
+            updateFeedback.hidden = false;
+            return;
+        }
+        if (!supabaseClient || !recoveryMode || !currentSession) {
+            updateFeedback.textContent = "This reset link is invalid or expired. Request a new password reset email.";
+            updateFeedback.dataset.error = "true";
+            updateFeedback.hidden = false;
+            return;
+        }
+
+        const submitButton = document.getElementById("update-password-submit");
+        submitButton.disabled = true;
+        updateFeedback.hidden = true;
+        try {
+            const { error } = await supabaseClient.auth.updateUser({ password: newPassword });
+            if (error) {
+                throw error;
+            }
+
+            recoveryMode = false;
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+            setSession(currentSession);
+            showState("Your password has been updated.", false);
+        } catch (error) {
+            updateFeedback.textContent = error.message || "Could not update your password. Request a new reset email if the link expired.";
+            updateFeedback.dataset.error = "true";
+            updateFeedback.hidden = false;
+        } finally {
+            submitButton.disabled = false;
         }
     });
 
@@ -154,16 +279,45 @@
         }
 
         supabaseClient = window.supabase.createClient(config.url, config.publishableKey);
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+            if (event === "PASSWORD_RECOVERY" && session) {
+                currentSession = session;
+                showUpdatePasswordForm();
+                return;
+            }
+            if (recoveryMode) {
+                currentSession = session;
+                return;
+            }
+            setSession(session);
+        });
+
+        const recoveryRedirect = window.location.hash.includes("update-password")
+            || new URLSearchParams(window.location.hash.slice(1)).get("type") === "recovery"
+            || new URL(window.location.href).searchParams.has("code");
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) {
             authLink.textContent = "Sign in";
+            if (recoveryRedirect) {
+                showAuthForm("signin");
+                showFeedback(`Could not validate the reset link: ${error.message}`, true);
+                return;
+            }
             showAuthGateError(`Could not restore your sign-in session: ${error.message}`);
             return;
         }
+
+        if (recoveryRedirect && data.session) {
+            currentSession = data.session;
+            showUpdatePasswordForm();
+            return;
+        }
+        if (recoveryRedirect && !data.session) {
+            showAuthForm("signin");
+            showFeedback("This password reset link is invalid or expired. Request a new one.", true);
+            return;
+        }
         setSession(data.session);
-        supabaseClient.auth.onAuthStateChange((_event, session) => {
-            setSession(session);
-        });
     }
 
     initializeSupabase().catch(error => {
