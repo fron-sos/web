@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="stylesheet" href="style.css">
+    <title>City College of San Jose Del Monte</title>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">
+            <img src="assets/updated logo-white.png" alt="City College of San Jose Del Monte logo" class="logoimg">
+        </div>
+        <ul class="ul">
+            <li><a href="#about">About</a></li>
+            <li><a href="#programs">Programs</a></li>
+            <li><a href="#offices">Offices</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="#auth-dialog" id="auth-link">Loading...</a></li>
+        </ul>
+    </div>
+
+    <div class="container">
+     <section class="page page-1">
+        <h1>City College of San Jose Del Monte</h1>
+        <p>Reshaping Education: Transforming Lives</p>
+        <p id="auth-state" class="auth-state" role="status" aria-live="polite" hidden></p>
+     </section>
+     
+     <section class="page page-2">
+        <div id="about" class="about">
+            <div class="about-content">
+                <h1>ABOUT |</h1>
+                <p>Welcome to City College of San Jose Del Monte, where we are committed to providing quality education and fostering a vibrant learning community. Our institution is dedicated to empowering students with the knowledge and skills they need to succeed in their academic and professional endeavors.</p>
+            </div>
+            <div class="about-image">
+                <img src="assets/740206459_2360661267678201_6625644265215215603_n.jpeg" alt="City College campus photo">
+                <img src="assets/742001547_1015453871092541_6872632813746886316_n.jpeg" alt="City College campus photo">
+                <img src="assets/743975354_2244113156335862_1547934410172429847_n.jpeg" alt="City College campus photo">
+            </div>
+        </div>
+
+        <div id="programs" class="programs">
+            <div class="programs-content">
+                <h1>PROGRAMS |</h1>
+                <p>Explore our diverse range of academic programs designed to meet the needs of our students. From undergraduate degrees to specialized courses, we offer a variety of options to help you achieve your educational goals.</p>
+            </div>
+            <div class="programs-image">
+                <img src="assets/Group 6.png" alt="Academic program information graphic">
+                <img src="assets/Group 7.png" alt="Academic program information graphic">
+            </div>
+        </div>
+
+        <div id="offices" class="offices">
+            <div class="offices-content">
+                <h1>OFFICES |</h1>
+                <p>Our dedicated offices are here to support you throughout your academic journey. Whether you need assistance with admissions, financial aid, or student services, our staff is ready to help you navigate your college experience.</p>
+            </div>
+            <div class="offices-image grid-7">
+                <img src="assets/admission.jpeg" alt="Admissions office">
+                <img src="assets/auditorium.jpeg" alt="College auditorium">
+                <img src="assets/firing.jpeg" alt="College firing range">
+                <img src="assets/park.jpeg" alt="College park">
+                <img src="assets/court.jpeg" alt="College sports court">
+                <img src="assets/conference.jpeg" alt="College conference room">
+                <img src="assets/Library.png" alt="College library">
+            </div>
+        </div>
+
+        <div id="contact" class="contact">
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h1>CONTACT |</h1>
+                    <p>Get in touch with us for inquiries, support, or to learn more about our programs and services.</p>
+                    <div class="contact-details">
+                        <p><strong>Address:</strong> Carriedo St., Barangay Tungkong Mangga, San Jose del Monte City, Bulacan</p>
+                        <p><strong>Phone:</strong> (044) 123-4567 / +63 912 345 6789</p>
+                        <p><strong>Email:</strong> info@ccsjdm.edu.ph</p>
+                    </div>
+                </div>
+                <div class="contact-map">
+                    <iframe src="https://google.com" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+     </section>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2017 City College of San Jose Del Monte. All rights reserved.</p>
+    </div>
+
+    <dialog id="auth-dialog" class="auth-dialog" aria-labelledby="auth-title">
+        <form id="auth-form" class="auth-form">
+            <div class="auth-dialog-heading">
+                <h2 id="auth-title">Sign in</h2>
+                <button id="auth-close" class="auth-close" type="button" aria-label="Close dialog">&times;</button>
+            </div>
+            <p id="auth-feedback" class="auth-feedback" role="status" aria-live="polite" hidden></p>
+            <label>
+                Email
+                <input id="auth-email" name="email" type="email" autocomplete="email" required>
+            </label>
+            <label>
+                Password
+                <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required>
+            </label>
+            <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
+            <button id="auth-toggle-mode" class="auth-toggle-mode" type="button">Create an account</button>
+        </form>
+    </dialog>
+
+    <script>
+      const scrollContainer = document.querySelector('.container');
+      let scrollTimer = null;
+
+      scrollContainer.addEventListener('scroll', () => {
+        document.body.classList.add('is-scrolling');
+        clearTimeout(scrollTimer);
+        scrollTimer = setTimeout(() => {
+          document.body.classList.remove('is-scrolling');
+        }, 150);
+      });
+
+      const revealSections = document.querySelectorAll('.about, .programs, .offices, .contact');
+      const sectionLinks = document.querySelectorAll('.ul a[href^="#"]:not(#auth-link)');
+
+      if (window.matchMedia('(min-width: 801px)').matches) {
+        sectionLinks.forEach(link => {
+          link.addEventListener('click', event => {
+            const target = document.querySelector(link.getAttribute('href'));
+            if (!target) {
+              return;
+            }
+
+            event.preventDefault();
+            history.pushState(null, '', link.getAttribute('href'));
+
+            const scrollSections = [
+              document.querySelector('.page-1'),
+              ...Array.from(revealSections)
+            ];
+            let targetTop = 0;
+
+            for (const section of scrollSections) {
+              if (section === target) {
+                break;
+              }
+              targetTop += section.offsetHeight;
+            }
+
+            scrollContainer.scrollTo({ top: targetTop, behavior: 'smooth' });
+          });
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        document.body.classList.add('reveal-ready');
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { root: scrollContainer, threshold: 0.12 });
+
+        revealSections.forEach(section => revealObserver.observe(section));
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase-config.js"></script>
+    <script src="supabase-auth.js"></script>
+</body>
+</html>
