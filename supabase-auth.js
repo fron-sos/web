@@ -123,6 +123,19 @@
         document.getElementById("auth-email").focus();
     }
 
+    document.querySelectorAll(".password-toggle").forEach(toggle => {
+        toggle.addEventListener("click", () => {
+            const passwordInput = document.getElementById(toggle.getAttribute("aria-controls"));
+            const shouldShow = passwordInput.type === "password";
+            passwordInput.type = shouldShow ? "text" : "password";
+            toggle.setAttribute("aria-label", shouldShow ? "Hide password" : "Show password");
+            toggle.setAttribute("aria-pressed", String(shouldShow));
+            toggle.querySelector(".eye-icon").hidden = shouldShow;
+            toggle.querySelector(".eye-off-icon").hidden = !shouldShow;
+            passwordInput.focus();
+        });
+    });
+
     forgotPasswordLink.addEventListener("click", showResetRequestForm);
     document.getElementById("reset-back").addEventListener("click", () => showAuthForm("signin"));
 
